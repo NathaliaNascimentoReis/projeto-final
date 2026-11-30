@@ -4,10 +4,10 @@ import * as controller from '../controllers/colaboradorProjetoController.js';
 const router = express.Router();
 
 // Rotas
-router.post('/apresentacao', controller.criar);
-router.get('/apresentacao', controller.buscarTodos);
-router.get('/apresentacao/:id', controller.buscarPorId);
-router.put('/apresentacao/:id', controller.atualizar);
-router.delete('/apresentacao/:id', controller.deletar);
+router.post('/colaboracao', controller.criar);
+router.get('/colaboracao', controller.buscarTodos);
+router.get('/colaboracao/:id', controller.buscarPorId);
+router.put('/colaboracao/:id', controller.atualizar);
+router.delete('/colaboracao/:id', controller.deletar);
 
 export default router;
