@@ -1,12 +1,9 @@
-import pg from 'pg';
 import 'dotenv/config';
 import pkg from '@prisma/client';
-import { PrismaPg } from '@prisma/adapter-pg';
 
 const { PrismaClient } = pkg;
-const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
-const adapter = new PrismaPg(pool);
-const prisma = new PrismaClient({ adapter });
+
+const prisma = new PrismaClient();
 
 // Helper para converter string "HH:MM:SS" em Date válido para colunas @db.Time
 function criarHorario(horaStr) {
@@ -145,55 +142,46 @@ async function main() {
       {
         alunoId: camila.id,
         habilidadeId: skillQuimica.id,
-        destaque: true,
         descricao: 'Pesquisa em bioplásticos e soluções sustentáveis de reaproveitamento.',
       },
       {
         alunoId: lucas.id,
         habilidadeId: skillWeb.id,
-        destaque: true,
         descricao: 'Criação de painéis interativos e aplicações web em tempo real.',
       },
       {
         alunoId: lucas.id,
         habilidadeId: skillArduino.id,
-        destaque: false,
         descricao: 'Integração entre sensores ambientais e dashboards web.',
       },
       {
         alunoId: beatriz.id,
         habilidadeId: skillTeatro.id,
-        destaque: true,
         descricao: 'Atuação em peças escolares, dramaturgia e expressão corporal.',
       },
       {
         alunoId: rafael.id,
         habilidadeId: skillArduino.id,
-        destaque: true,
         descricao: 'Automação residencial e robótica móvel com microcontroladores.',
       },
       {
         alunoId: sofia.id,
         habilidadeId: skillMusica.id,
-        destaque: true,
         descricao: 'Arranjos vocais, teclado e composição autoral.',
       },
       {
         alunoId: gabriel.id,
         habilidadeId: skillMusica.id,
-        destaque: true,
         descricao: 'Beatbox, percussão e produção musical independente.',
       },
       {
         alunoId: larissa.id,
         habilidadeId: skillIlustracao.id,
-        destaque: true,
         descricao: 'Concept art, quadrinhos digitais e identidade visual.',
       },
       {
         alunoId: thiago.id,
         habilidadeId: skillVideo.id,
-        destaque: true,
         descricao: 'Captação, montagem e efeitos visuais para curtas-metragens.',
       },
     ],
