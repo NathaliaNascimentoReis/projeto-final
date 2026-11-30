@@ -1,0 +1,151 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum CategoriaTalento {
+  MUSICA
+  TEATRO_DANCA
+  ARTES_VISUAIS
+  TECNOLOGIA_ROBOTICA
+  CIENCIAS
+  ESPORTES
+  LITERATURA_ORATORIA
+  OUTROS
+}
+
+// ---------- ALUNOS & PORTFÓLIO ----------
+
+model Aluno {
+  id           Int      @id @default(autoincrement())
+  nome         String
+  email        String   @unique
+  senhaHash    String   @map("senha_hash")
+  turma        String   // Ex.: "2º Ano B", "9º Ano A"
+  fotoUrl      String?  @map("foto_url")
+  criadaEm     DateTime @default(now()) @map("created_at")
+  atualizadaEm DateTime @updatedAt @map("updated_at")
+
+  // Relacionamentos
+  habilidades   AlunoHabilidade[]
+  participacoes ColaboradorProjeto[]
+  apresentacoes Apresentacao[]
+
+  @@index([turma])
+  @@map("alunos")
+}
+
+// ---------- HABILIDADES (SKILLS) ----------
+
+model Habilidade {
+  id           Int      @id @default(autoincrement())
+  nome         String   @unique // Ex.: "Violão", "Python", "Edição de Vídeo", "Ilustração"
+  categoria    String   // Ex.: "Música", "Programação", "Design"
+  criadaEm     DateTime @default(now()) @map("created_at")
+  atualizadaEm DateTime @updatedAt @map("updated_at")
+
+  alunos AlunoHabilidade[]
+
+  @@map("habilidades")
+}
+
+// Tabela intermediária para o portfólio (Aluno <-> Habilidade)
+model AlunoHabilidade {
+  id           Int     @id @default(autoincrement())
+  alunoId      Int     @map("aluno_id")
+  habilidadeId Int     @map("habilidade_id")
+  descricao    String? @db.Text // Breve relato de experiência naquela skill
+
+  aluno      Aluno      @relation(fields: [alunoId], references: [id], onDelete: Cascade)
+  habilidade Habilidade @relation(fields: [habilidadeId], references: [id], onDelete: Cascade)
+
+  @@unique([alunoId, habilidadeId])
+  @@index([alunoId])
+  @@index([habilidadeId])
+  @@map("alunos_habilidades")
+}
+
+// ---------- PROJETOS & DIVULGAÇÃO ----------
+
+model Projeto {
+  id           Int              @id @default(autoincrement())
+  titulo       String
+  descricao    String           @db.Text
+  categoria    CategoriaTalento
+  capaUrl      String?          @map("capa_url")
+  criadaEm     DateTime         @default(now()) @map("created_at")
+  atualizadaEm DateTime         @updatedAt @map("updated_at")
+
+  colaboradores ColaboradorProjeto[]
+  apresentacoes Apresentacao[]
+
+  @@index([categoria])
+  @@map("projetos")
+}
+
+// Membros participantes de um projeto (adicionados ou removidos diretamente)
+model ColaboradorProjeto {
+  id        Int      @id @default(autoincrement())
+  projetoId Int      @map("projeto_id")
+  alunoId   Int      @map("aluno_id")
+  funcao    String   // Ex.: "Desenvolvedor Front-end", "Vocalista", "Roteirista"
+  criadaEm  DateTime @default(now()) @map("created_at")
+
+  projeto Projeto @relation(fields: [projetoId], references: [id], onDelete: Cascade)
+  aluno   Aluno   @relation(fields: [alunoId], references: [id], onDelete: Cascade)
+
+  @@unique([projetoId, alunoId])
+  @@index([projetoId])
+  @@index([alunoId])
+  @@map("colaboradores_projetos")
+}
+
+// ---------- AVISOS & CONFIGURAÇÃO DO EVENTO ----------
+
+model Aviso {
+  id           Int      @id @default(autoincrement())
+  titulo       String
+  conteudo     String   @db.Text
+  autor        String   // Ex.: "Coordenação", "Grêmio Estudantil"
+  dataEvento   DateTime @map("data_evento") @db.Date // Dia único do evento
+  horaInicio   DateTime @map("hora_inicio") @db.Time // Horário de abertura do evento (Ex.: 08:00:00)
+  horaTermino  DateTime @map("hora_termino") @db.Time // Horário de encerramento do evento (Ex.: 17:00:00)
+  publicadoEm  DateTime @default(now()) @map("publicado_em")
+  criadaEm     DateTime @default(now()) @map("created_at")
+  atualizadaEm DateTime @updatedAt @map("updated_at")
+
+  apresentacoes Apresentacao[]
+
+  @@index([publicadoEm])
+  @@map("avisos")
+}
+
+// ---------- PAINEL DE APRESENTAÇÕES (FEIRA DE TALENTOS) ----------
+
+model Apresentacao {
+  id            Int              @id @default(autoincrement())
+  titulo        String
+  descricao     String           @db.Text
+  categoria     CategoriaTalento
+  horaInicio    DateTime         @map("hora_inicio") @db.Time // Horário de início da apresentação
+  horaTermino   DateTime         @map("hora_termino") @db.Time // Horário de término da apresentação
+  local         String           // Ex.: "Auditório Principal", "Pátio Central", "Stand 04"
+  ordem         Int              @default(0)
+  avisoId       Int              @map("aviso_id") // Vincula ao evento (herda automaticamente a dataEvento)
+  responsavelId Int              @map("responsavel_id")
+  projetoId     Int?             @map("projeto_id") // Opcional: vincula a apresentação a um projeto cadastrado
+  criadaEm      DateTime         @default(now()) @map("created_at")
+  atualizadaEm  DateTime         @updatedAt @map("updated_at")
+
+  aviso       Aviso    @relation(fields: [avisoId], references: [id], onDelete: Cascade)
+  responsavel Aluno    @relation(fields: [responsavelId], references: [id], onDelete: Cascade)
+  projeto     Projeto? @relation(fields: [projetoId], references: [id], onDelete: SetNull)
+
+  // Impede duas apresentações no mesmo evento, local e horário exato de início
+  @@unique([avisoId, local, horaInicio])
+  @@index([avisoId, local, horaInicio])
+  @@map("apresentacoes")
+}
