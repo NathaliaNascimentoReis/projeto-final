@@ -4,10 +4,10 @@ import * as controller from '../controllers/alunoHabilidadeController.js';
 const router = express.Router();
 
 // Rotas
-router.post('/', controller.criar);
-router.get('/', controller.buscarTodos);
-router.get('/:id', controller.buscarPorId);
-router.put('/:id', controller.atualizar);
-router.delete('/:id', controller.deletar);
+router.post('/alunohabs', controller.criar);
+router.get('/alunohabs', controller.buscarTodos);
+router.get('/alunohabs/:id', controller.buscarPorId);
+router.put('/alunohabs/:id', controller.atualizar);
+router.delete('/alunohabs/:id', controller.deletar);
 
 export default router;

@@ -4,10 +4,10 @@ import * as controller from '../controllers/avisoController.js';
 const router = express.Router();
 
 // Rotas
-router.post('/', controller.criar);
-router.get('/', controller.buscarTodos);
-router.get('/:id', controller.buscarPorId);
-router.put('/:id', controller.atualizar);
-router.delete('/:id', controller.deletar);
+router.post('/aviso', controller.criar);
+router.get('/aviso', controller.buscarTodos);
+router.get('/aviso/:id', controller.buscarPorId);
+router.put('/aviso/:id', controller.atualizar);
+router.delete('/aviso/:id', controller.deletar);
 
 export default router;

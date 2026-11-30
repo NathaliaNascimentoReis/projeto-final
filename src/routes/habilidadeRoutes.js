@@ -4,10 +4,10 @@ import * as controller from '../controllers/habilidadeController.js';
 const router = express.Router();
 
 // Rotas
-router.post('/', controller.criar);
-router.get('/', controller.buscarTodos);
-router.get('/:id', controller.buscarPorId);
-router.put('/:id', controller.atualizar);
-router.delete('/:id', controller.deletar);
+router.post('/habilidades', controller.criar);
+router.get('/habilidades', controller.buscarTodos);
+router.get('/habilidades/:id', controller.buscarPorId);
+router.put('/habilidades/:id', controller.atualizar);
+router.delete('/habilidades/:id', controller.deletar);
 
 export default router;
