@@ -28,7 +28,7 @@ app.use('/', apiKey, apresentacoesRoute);
 app.use('/', apiKey, avisoRoute);
 app.use('/', apiKey, colaboradorProjetoRoute);
 app.use('/', apiKey, habilidadeRoute);
-app.use('/', apiKey, projetoRoute);
+app.use('/', projetoRoute);
 
 app.use((req, res) => {
     res.status(404).json({ error: 'Rota não encontrada' });

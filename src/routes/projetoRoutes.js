@@ -1,13 +1,16 @@
 import express from 'express';
 import * as controller from '../controllers/projetoController.js';
+import { apiKey } from '../lib/middlewares/apiKey.js';
 
 const router = express.Router();
 
-// Rotas
-router.post('/projetos', controller.criar);
+// Rotas públicas
 router.get('/projetos', controller.buscarTodos);
 router.get('/projetos/:id', controller.buscarPorId);
-router.put('/projetos/:id', controller.atualizar);
-router.delete('/projetos/:id', controller.deletar);
+
+// Rotas protegidas
+router.post('/projetos', apiKey, controller.criar);
+router.put('/projetos/:id', apiKey, controller.atualizar);
+router.delete('/projetos/:id', apiKey, controller.deletar);
 
 export default router;
