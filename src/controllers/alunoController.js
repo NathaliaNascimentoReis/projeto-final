@@ -173,3 +173,100 @@ export const login = async (req, res) => {
         return res.status(500).json({ error: 'Erro ao realizar autenticação.' });
     }
 };
+
+export const adicionarHabilidade = async (req, res) => {
+    try {
+        const alunoId = parseInt(req.params.id, 10);
+        const habilidadeId = parseInt(req.body.habilidadeId, 10);
+        const descricao = req.body.descricao?.trim();
+
+        if (isNaN(alunoId)) {
+            return res.status(400).json({ error: 'ID do aluno inválido.' });
+        }
+        if (isNaN(habilidadeId)) {
+            return res.status(400).json({ error: 'O campo "habilidadeId" é obrigatório.' });
+        }
+        if (!descricao) {
+            return res.status(400).json({ error: 'O campo "descricao" é obrigatório.' });
+        }
+
+        const aluno = await AlunosModel.buscarPorId(alunoId);
+        if (!aluno) {
+            return res.status(404).json({ error: 'Aluno não encontrado.' });
+        }
+
+        const data = await AlunosModel.adicionarHabilidade(alunoId, habilidadeId, descricao);
+
+        return res.status(201).json({
+            message: 'Habilidade adicionada com sucesso!',
+            data,
+        });
+    } catch (error) {
+        console.error('Erro ao adicionar habilidade:', error);
+
+        // Já existe esse vínculo (se o schema tiver @@unique([alunoId, habilidadeId]))
+        if (error.code === 'P2002') {
+            return res.status(409).json({ error: 'Você já tem esta habilidade no perfil.' });
+        }
+        // A habilidade informada não existe no catálogo
+        if (error.code === 'P2003') {
+            return res.status(404).json({ error: 'Habilidade não encontrada.' });
+        }
+
+        return res.status(500).json({ error: 'Erro ao adicionar a habilidade.' });
+    }
+};
+
+export const atualizarHabilidade = async (req, res) => {
+    try {
+        const alunoId = parseInt(req.params.id, 10);
+        const vinculoId = parseInt(req.params.vinculoId, 10);
+        const descricao = req.body.descricao?.trim();
+
+        if (isNaN(alunoId) || isNaN(vinculoId)) {
+            return res.status(400).json({ error: 'ID inválido.' });
+        }
+        if (!descricao) {
+            return res.status(400).json({ error: 'O campo "descricao" é obrigatório.' });
+        }
+
+        const data = await AlunosModel.atualizarHabilidade(alunoId, vinculoId, descricao);
+
+        if (!data) {
+            return res.status(404).json({ error: 'Habilidade do aluno não encontrada.' });
+        }
+
+        return res.status(200).json({
+            message: 'Habilidade atualizada com sucesso!',
+            data,
+        });
+    } catch (error) {
+        console.error('Erro ao atualizar habilidade:', error);
+        return res.status(500).json({ error: 'Erro ao atualizar a habilidade.' });
+    }
+};
+
+export const removerHabilidade = async (req, res) => {
+    try {
+        const alunoId = parseInt(req.params.id, 10);
+        const vinculoId = parseInt(req.params.vinculoId, 10);
+
+        if (isNaN(alunoId) || isNaN(vinculoId)) {
+            return res.status(400).json({ error: 'ID inválido.' });
+        }
+
+        const removido = await AlunosModel.removerHabilidade(alunoId, vinculoId);
+
+        if (!removido) {
+            return res.status(404).json({ error: 'Habilidade do aluno não encontrada.' });
+        }
+
+        return res.status(200).json({
+            message: 'Habilidade removida com sucesso!',
+            deletado: removido,
+        });
+    } catch (error) {
+        console.error('Erro ao remover habilidade:', error);
+        return res.status(500).json({ error: 'Erro ao remover a habilidade.' });
+    }
+};

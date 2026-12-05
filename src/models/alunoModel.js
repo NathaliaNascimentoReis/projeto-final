@@ -223,4 +223,40 @@ export default class AlunosModel {
         if (!data) return null;
         return new AlunosModel(data);
     }
+
+    static async adicionarHabilidade(alunoId, habilidadeId, descricao) {
+    // Vincula uma habilidade do catálogo ao aluno, com a descrição dele.
+    return prisma.alunoHabilidade.create({
+        data: { alunoId, habilidadeId, descricao },
+        include: { habilidade: true },
+    });
+}
+
+static async atualizarHabilidade(alunoId, vinculoId, descricao) {
+    // Só atualiza se o vínculo realmente pertencer a esse aluno.
+    const vinculo = await prisma.alunoHabilidade.findFirst({
+        where: { id: vinculoId, alunoId },
+    });
+
+    if (!vinculo) return null;
+
+    return prisma.alunoHabilidade.update({
+        where: { id: vinculoId },
+        data: { descricao },
+        include: { habilidade: true },
+    });
+}
+
+static async removerHabilidade(alunoId, vinculoId) {
+    // Só remove se o vínculo realmente pertencer a esse aluno.
+    const vinculo = await prisma.alunoHabilidade.findFirst({
+        where: { id: vinculoId, alunoId },
+    });
+
+    if (!vinculo) return null;
+
+    await prisma.alunoHabilidade.delete({ where: { id: vinculoId } });
+    return vinculo;
+}
+
 }

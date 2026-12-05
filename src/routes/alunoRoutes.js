@@ -10,5 +10,8 @@ router.get('/alunos', controller.buscarTodos);
 router.get('/alunos/:id', controller.buscarPorId);
 router.put('/alunos/:id', controller.atualizar);
 router.delete('/alunos/:id', controller.deletar);
+router.post('/alunos/:id/habilidades', controller.adicionarHabilidade);
+router.put('/alunos/:id/habilidades/:vinculoId', controller.atualizarHabilidade);
+router.delete('/alunos/:id/habilidades/:vinculoId', controller.removerHabilidade);
 
 export default router;
